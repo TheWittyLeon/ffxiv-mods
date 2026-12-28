@@ -1,0 +1,13 @@
+{
+  "length": 1.0,
+  "start": [0.0, 0.055, 0.955],
+  "dir": [0.0, 0.8640, -0.5034],
+  "bones": {"j_kosi": -0.06, "n_sippo_a": 0.046, "n_sippo_b": 0.231, "n_sippo_c": 0.416, "n_sippo_d": 0.601, "n_sippo_e": 0.786},
+  "rings": 22,
+  "rows": 24,
+  "ring_t0": 0.05,
+  "ring_t1": 0.93,
+  "ring_span": 0.11,
+  "ring_tex": 2048,
+  "core_tex": 1024
+}

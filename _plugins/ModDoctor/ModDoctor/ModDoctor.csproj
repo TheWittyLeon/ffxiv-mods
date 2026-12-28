@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>0.1.0.0</Version>
+    <Author>Leon</Author>
+    <Name>ModDoctor</Name>
+    <Punchline>Checks your Penumbra mods for broken models and clashing files.</Punchline>
+    <Description>Scans every model in your Penumbra mods for damage that can crash the game, shows which mod wins each file on your character (and which mods are hidden underneath), and warns about add-on mods that sit below the mod they build on. Read-only: it never changes your mods or settings.</Description>
+    <Tags>penumbra;mods;crash;check;priority</Tags>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Penumbra.Api" Version="5.19.2" />
+  </ItemGroup>
+</Project>

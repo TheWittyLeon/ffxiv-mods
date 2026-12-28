@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>0.1.0.0</Version>
+    <Author>Leon</Author>
+    <Name>CrashWitness</Name>
+    <Punchline>See which modded files loaded right before the game crashed.</Punchline>
+    <Description>Keeps a small rolling record of the models, textures and materials that load for you, nearby players and objects, saved to disk as it goes so it survives a crash. If the game didn't close cleanly last time, it shows what loaded last, which mod or synced file it came from, and flags model files that look broken. Nothing leaves your PC.</Description>
+    <Tags>crash;penumbra;mods;debug</Tags>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Penumbra.Api" Version="5.19.2" />
+  </ItemGroup>
+</Project>

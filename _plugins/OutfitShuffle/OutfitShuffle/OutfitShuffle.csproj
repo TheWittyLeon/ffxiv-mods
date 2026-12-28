@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>0.1.0.0</Version>
+    <Author>Leon</Author>
+    <Name>OutfitShuffle</Name>
+    <Punchline>Wear a random look from your phone's Looks app.</Punchline>
+    <Description>Picks a look from the folders you choose in PocketPhone's Looks app, on login, every so often or at a set time of day. Seasonal and day/evening/night folders, no repeats, and it always waits until it's safe (never in combat, duties, cutscenes, crafting or gathering). Needs PocketPhone.</Description>
+    <Tags>glamour;outfit;random;looks</Tags>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,300 @@
+exec(open(__import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)),"base.py"),encoding="utf8").read())
+from wlib import *
+def merge(*S):
+    V=[];F=[]
+    for s in S:b=len(V);V+=[tuple(x) for x in s.P];F+=[tuple(i+b for i in f) for f in s.F]
+    return Surf(V,F)
+JL=BN["j_asi_a_l"];sh,el,wr=BN["j_ude_a_l"],BN["j_ude_b_l"],BN["j_te_l"];L1=np.linalg.norm(el-sh);LA=L1+np.linalg.norm(wr-el);ax=(wr-sh)/np.linalg.norm(wr-sh);u_=np.array([0,1.,0]);u_-=ax*(u_@ax);u_/=np.linalg.norm(u_);v_=np.cross(ax,u_)
+if v_[2]<0:v_=-v_      # v_ points up, away from the arm
+cen=lambda t:lerp(sh,el,t*LA/L1) if t*LA<L1 else lerp(el,wr,(t*LA-L1)/(LA-L1))
+ARMALL=pick(lambda f:arm[list(f)].min()>.05 and sV[f[0]][0]>0)
+def phi_at(a,x):return math.degrees(math.asin(min(1,(max(x,0)/a))**(1/SE)))
+def sleeve_t(q):
+    best=(9,0)
+    for a,b,t0,t1 in((sh,el,0,L1/LA),(el,wr,L1/LA,1)):
+        e=b-a;s=float(np.clip((q-a)@e/(e@e),0,1));d=np.linalg.norm(q-(a+e*s));best=min(best,(d,lerp(t0,t1,s)))
+    return best
+def sleeve_only(S,t0=.34,r=.15):
+    ok=np.array([(lambda z:z[1]>t0 and z[0]<r*K and P_[0]>0)(sleeve_t(P_)) for P_ in S.P]);return Surf(S.P,[f for f in S.F if ok[list(f)].all()])
+# ---------------------------------------------------------------- upper bodies (tee and both open jackets share one pattern)
+def upper(q,open_,mat_,under,gap,rows_n,sleeve,post=None,name="x"):
+    """q: rows/neck/tip. open_=None: closed front (tee), else half opening by height. returns welded cage"""
+    NF,NS,nk=(12,6,6);NB=NF;a0,a1=p["arm_phi"];n_=q["neck"];nt=tuple(n_[k] for k in("a","yf","yb","zf","zs","zb"));tip=np.array(q["tip"]);zs=np.linspace(q["rows"][0][0],p["arm"],rows_n+1);G=[];vent=q.get("vent",-9)
+    for r,z in enumerate(zs):
+        a,yf,yb=tab(q["rows"],z);row=[];f0=phi_at(a,tab(open_,z)[0]) if open_ else 0;h=(z-zs[0])/(zs[-1]-zs[0]);vo=0
+        if z<vent:vo=phi_at(a,lerp(q["vo"][1],q["vo"][0],(z-zs[0])/(vent-zs[0])))
+        ph=np.r_[np.linspace(f0,a0,NF+1),np.linspace(a0,a1,NS+1)[1:-1],np.linspace(a1,180-vo,NB+1)]
+        for j,f in enumerate(ph):
+            x,y=ring(a,yf,yb,f);side=max(0,1-abs(j-(NF+NS/2))/(NS/2+1));lo=sstep(.62,0,h);w=0;zz=z-p["armdip"]*side*h**4
+            if open_ or q.get("wave"):
+                d=np.array([x,y-(yf+yb)/2]);d/=max(np.linalg.norm(d),1e-9);wv=q["wave"]*lo*(math.cos(2*math.pi*(f-20)/41)+.45*math.cos(2*math.pi*(f+8)/67))*sstep(f0-1,f0+16,f)*sstep(181-vo,160,f) ;x+=d[0]*wv;y+=d[1]*wv
+                zz+=q.get("rise",0)*sstep(.35,0,h)*math.exp(-((f-92)/26)**2)
+            row.append((x,y,zz))
+        G.append(row)
+    G=np.array(G);nc=G.shape[1];TB=[rim(nt,90+90*j/nk) for j in range(nk+1)];s0=TB[0];ks=NF-nk
+    seam=lambda n:[s0+(tip-s0)*t+np.array([0,0,.007*K*math.sin(math.pi*t)]) for t in np.linspace(0,1,n+1)]
+    if open_:top_f=seam(NF);sb=[None]*0
+    else:top_f=[rim(nt,90*j/nk) for j in range(nk)]+seam(NF-nk)
+    # back: tip -> neck side -> centre back; its shoulder columns use the same points as the front
+    if open_:
+        # front has NF seam cells, back NF-nk: rebuild the front so the inner cells collapse on the neck side edge
+        top_f=[None]*(NF+1);zc=q["neck"]["zf"]
+        sb=seam(NF-nk)
+        for j in range(nk,NF+1):top_f[j]=sb[j-nk]
+        b0=G[-1][0]
+        for j in range(nk):      # the neck side of the front edge climbs from the chest to the shoulder
+            t=j/nk;q_=b0*(1-t)+s0*t;c=np.array([tab(open_,p["arm"])[0]*(1.0)+.004*K,G[-1][0][1]*.80,lerp(b0[2],s0[2],.55)]);top_f[j]=(1-t)**2*(b0+np.array([0,0,.055*K]))+2*t*(1-t)*c+t*t*s0
+        tb=sb[::-1]+TB[1:]
+    else:tb=seam(NF-nk)[::-1]+TB[1:]
+    UR=8
+    def panel(B,T,front):
+        g=[]
+        for r in range(UR+1):
+            t=r/UR;row=[]
+            for j in range(NF+1):
+                b,e=np.array(B[j]),np.array(T[j]);h=e[2]-b[2];tb_=np.array([0,0,h]);ar=(j if front else NF-j)/NF;te=np.array([0,(.10 if front else -.10)*(h/.15)*lerp(.6,1.25,ar),.35*h*(1-ar*.75)]);row.append((2*t**3-3*t**2+1)*b+(t**3-2*t**2+t)*tb_+(-2*t**3+3*t**2)*e+(t**3-t**2)*te)
+            g.append(row)
+        return np.array(g)
+    pf=panel(G[-1][:NF+1],top_f,True);pb=panel(G[-1][NF+NS:],tb,False);m=M();mf=mat_ if isinstance(mat_,str) else (lambda r,c:mat_(r,c));m0=mat_ if isinstance(mat_,str) else mat_(99,0)
+    both(m,G,mf);both(m,pf,m0);both(m,pb,m0)
+    loop=[G[-1][NF+j] for j in range(NS+1)]+[pb[r][0] for r in range(1,UR+1)]+[pf[r][NF] for r in range(UR-1,0,-1)];loop=np.array(loop);N=len(loop);d0=loop-loop.mean(0);an=np.unwrap(np.arctan2(d0@v_,d0@u_));sg=np.sign(an[-1]-an[0]);ev=an[0]+sg*np.arange(N)*2*math.pi/N;ev+=np.mean(an-ev);sl=[loop];T0,SR=sleeve["t0"],sleeve["n"]
+    for r in range(1,SR+1):
+        t=lerp(T0,sleeve["end"],(r-1)/(SR-1));w=sstep(0,.45,(t-T0)/(1-T0));ang=an*(1-w)+ev*w;di=np.cos(ang)[:,None]*u_+np.sin(ang)[:,None]*v_;c=cen(t);e=sleeve["fn"](t,ang,c,di);g=c+di*e[:,None]
+        for k in range(N):          # the underside never reaches into the body panel
+            if t>.27 and g[k][2]<p["arm"]:
+                a,yf,yb=tab(q["rows"],g[k][2]);yy=min(1,abs(g[k][1]-(yf+yb)/2)/((yb-yf)/2))**(2/SE);lim=a*max(0,1.10-yy)**(SE/2)+.008*K;g[k][0]=max(g[k][0],lim)
+        sl.append(g)
+    both(m,np.array(sl),sleeve.get("mat",m0),closed=True);clean(m);V=np.array(m.v);pin=np.full(len(V),.45);pin[V[:,2]<p["arm"]-.02*K]=.8;arm_=abs(V[:,0])>q["tip"][0]*1.05;pin[arm_&(V[:,2]>p["arm"]-.35*K)]=sleeve.get("pin",.6)
+    nr=np.hypot(V[:,0],V[:,1]-.008*K)<n_["a"]*1.30;pin[(V[:,2]>n_["zf"]-.004*K)&nr]=1
+    if q.get('square'):pin[V[:,2]<q['rows'][0][0]+.12*K]=1
+    m.f=[tuple(f) for f in m.f];relax(m,under,gap,it=20,pin=pin);return m,dict(NF=NF,NS=NS,UR=UR,s0=s0,cols=nc)
+def armfit(extra_mid=1.2,base=1.5,S=None):
+    def fn(t,ang,c,di):
+        e=envelope(S or ARM,c,di,.3*K,.05*K);e=.5*e+.5*np.mean([np.roll(e,k) for k in range(-6,7)],0);return e
+    return fn
+def build_tee():
+    end,ease=p["tee_sleeve"];af=armfit();q=dict(rows=p["tee"],neck=p["neck"],tip=p["tip"])
+    def fn(t,ang,c,di):s=(t-.18)/(end-.18);return af(t,ang,c,di)+GAP*1.6+ease*.62*s*(1-.35*np.sin(ang))+.10*ease*s*np.cos(3*ang)
+    m,_=upper(q,None,"fx_black",BODY,GAP,8,dict(t0=.17,n=6,end=end,fn=fn))
+    o,S,out=cloth(m,"Fox Tee",TH*.8,"fx_lining",lambda c:None,body=BODY,gap=GAP*.8,rings=2);parts=[o]
+    for C_,E in border(out,.0085*K):       # neck rib
+        z=E[:,2]
+        if z.min()>p["neck"]["zf"]-.03*K:
+            n=len(C_);C=resample(C_,56,True);x=M();g=[];c0=E.mean(0)
+            for i,q_ in enumerate(C):
+                l,nn=S.near(q_)[:2];d=np.array([l[0]-c0[0],l[1]-c0[1],0]);d/=np.linalg.norm(d);inn=np.array([-d[0],-d[1],.75]);inn/=np.linalg.norm(inn);T=nn-inn*(nn@inn);T/=np.linalg.norm(T);W_=.0105*K;g.append([l-inn*W_*1.0+nn*.0002,l-inn*W_*.9+T*.0024*K,l+T*.0034*K,l+inn*W_*.9+T*.0030*K,l+inn*W_*1.15,l+inn*W_*.8-T*.0014*K])
+            x.grid(np.array(g+[g[0]]),"fx_band");r=x.weld(1e-7).obj("rib",orient=False);f=r.data.polygons[2*5+1]
+            if np.array(f.normal)@S.near(f.center)[1]<0:r.data.flip_normals()
+            parts.append(r)
+        else:parts.append(tape(S,C_,.0030*K,"fx_band",n=72 if len(E)>60 else 34,closed=True,lift=.0010*K,it=0))
+    return parts,S,out
+# ---------------------------------------------------------------- open edge of a jacket: hem -> neck -> hem, with the direction into the cloth
+def front_edge(S,out,q):
+    V,F=out["V"],out["F"];c={}
+    for f in F:
+        for a,b in zip(f,f[1:]+f[:1]):c.setdefault((min(a,b),max(a,b)),[]).append(f)
+    nb={};own={}
+    for (a,b),f in c.items():
+        if len(f)==1:nb.setdefault(a,[]).append(b);nb.setdefault(b,[]).append(a)
+    zmin=q["rows"][0][0];arms=lambda i:abs(V[i][0])>q["tip"][0]*1.1 and V[i][2]>p["arm"]-.35*K
+    st=max((i for i in nb if not arms(i) and V[i][2]>q["neck"]["zb"]-.03*K),key=lambda i:V[i][1]);out_=[]
+    for first in nb[st]:
+        ch=[st,first]
+        while True:
+            nx=[x for x in nb[ch[-1]] if x!=ch[-2]]
+            if not nx or len(ch)>900:break
+            t0=V[ch[-1]]-V[ch[-2]];t1=V[nx[0]]-V[ch[-1]];t0=t0/np.linalg.norm(t0);t1=t1/np.linalg.norm(t1)
+            if V[ch[-1]][2]<zmin+.06*K and (t0@t1<.60 or abs(t1[2])<.62):break      # hem corner
+            ch.append(nx[0])
+        out_.append(V[ch])
+    a,b=out_;a,b=(a,b) if a[-1][0]>0 else (b,a);return a          # wearer's left half, centre back first
+def into(S,E,out):
+    """unit vectors pointing from the edge into the cloth, along the surface"""
+    T=np.gradient(E,axis=0);T/=np.linalg.norm(T,axis=1,keepdims=True);I=[];N=[]
+    for e,t in zip(E,T):
+        n=S.near(e)[1];i=np.cross(n,t);i/=np.linalg.norm(i);I.append(i);N.append(n)
+    I,N=np.array(I),np.array(N);k=len(E)*2//3
+    if I[k][0]<0:I=-I
+    I=smoothline(I,14);I/=np.linalg.norm(I,axis=1,keepdims=True);return I,smoothline(N,6)
+def lay(S,E,I,prof,m,mirror_=True):
+    """strip along the edge. prof(i,t)->list of (distance into cloth, height above cloth, extra up)"""
+    g=[]
+    for i,(e,d) in enumerate(zip(E,I)):
+        r=[]
+        for w,h,up in prof(i,i/(len(E)-1)):
+            q,n=S.near(e+d*w)[:2];r.append((q if w>0 else e+d*w)+n*h+np.array([0,0,up]))
+        g.append(r)
+    g=np.array(g)
+    for _ in range(5):      # calm along the strip, then lift again wherever it sank
+        k=g.copy();k[1:-1]=.25*g[:-2]+.5*g[1:-1]+.25*g[2:];g=k
+    if mirror_ and abs(g[0][:,0]).max()<.02*K:g[0][:,0]=0      # both halves meet exactly at the centre back
+    x=M();x.grid(g,m)
+    if mirror_:x.grid(g*MIR,m)
+    x.weld(1e-6);o=x.obj("strip");c=np.array([q.center for q in o.data.polygons]);k=len(o.data.polygons)//4;f=o.data.polygons[2];s=0
+    for f in list(o.data.polygons)[::5]:s+=np.array(f.normal)@S.near(f.center)[1]*f.area
+    if s<0:o.data.flip_normals()
+    return o,g
+# ---------------------------------------------------------------- soft drape creases, drawn flat: u = across (1 = armpit), v = up (0 = haori hem, 1 = armpit)
+OT=TH*.58
+def nolin(c):
+    """no lining deep in the armpit: it can never be seen there and would push through when the arm folds"""
+    m=np.array([abs(c[0]),c[1],c[2]]);return not(p["arm"]-.10*K<m[2]<p["arm"]+.07*K and m[0]>p["haori"]["rows"][-1][1]*.62 and sleeve_t(m)[1]<.36)
+def creases(front,back,amp=1.9):
+    q=p["haori"]["rows"];W_=q[-1][1];z0=q[0][0];H_=p["arm"]-z0
+    def fn(V,N):
+        d=np.zeros(len(V));X=np.abs(V[:,0]);Z_=V[:,2];yc=np.interp(Z_,[r[0] for r in q],[(r[2]+r[3])/2 for r in q])
+        for L_,m in((front,N[:,1]<.25),(back,N[:,1]>-.25)):
+            for (u0,v0),(u1,v1),w,a,sd in L_:       # sd: 0 both sides, 1 wearer's left, -1 right
+                A_=np.array([u0*W_,z0+v0*H_]);B_=np.array([u1*W_,z0+v1*H_]);D_=B_-A_;l=np.linalg.norm(D_);D_/=l;s=(X-A_[0])*D_[0]+(Z_-A_[1])*D_[1];t=np.clip(s/l,0,1);bow=.10*l*np.sin(math.pi*t);r=(X-A_[0])*-D_[1]+(Z_-A_[1])*D_[0]-bow
+                e=np.clip(np.minimum(s/l+.10,1.12-s/l)/.22,0,1);e=e*e*(3-2*e);w=w*K;g=np.exp(-(r/w)**2)-.62*np.exp(-((r-1.9*w)/(1.2*w))**2);side=1. if sd==0 else np.where(V[:,0]*sd>0,1.,.35);wt=np.clip((N[:,1]*(-1 if L_ is front else 1)+.25)/.5,0,1);d+=a*K*amp*g*e*side*wt*m
+        return d
+    return fn
+FR=[((.99,.99),(.66,.50),.014,.0042,0),((1.0,.88),(.88,.18),.016,.0045,1),((1.0,.80),(.80,.28),.017,.0040,-1),((.62,1.28),(.95,1.02),.014,.0032,0),((1.10,1.02),(1.72,1.10),.014,.0045,0),((1.12,.93),(1.95,.86),.016,.0048,1),((1.30,1.26),(1.62,.92),.015,.0040,-1)]
+BK=[((.99,.98),(.55,.72),.015,.0042,0),((1.0,.88),(.74,.15),.017,.0045,-1),((1.0,.84),(.90,.20),.016,.0040,1),((.30,1.22),(.85,1.04),.015,.0034,0),((1.10,1.02),(1.75,1.06),.015,.0045,0),((1.15,.95),(1.90,.80),.016,.0045,-1)]
+# ---------------------------------------------------------------- outer layer A
+def build_haori(TS):
+    q=p["haori"];up,dn,dp=q["sl"];U=merge(BODY,TS);af=armfit(S=merge(ARM,Surf(TS.P,[f for f in TS.F if min(TS.P[i][0] for i in f)>p["tip"][0]*.95])))
+    def fn(t,ang,c,di):
+        s=sstep(.14,q["end"],t);sn,cs=np.sin(ang),np.cos(ang);v=np.where(sn>0,lerp(up*.92,up,s),lerp(dn*.86,dn,s));h=lerp(dp*.80,dp,s);ex=lerp(2.6,q["sq"],s);r=(abs(cs/h)**ex+abs(sn/v)**ex)**(-1/ex);return np.maximum(r+.0035*K*s*np.cos(4*ang+.6),af(t,ang,c,di)+GAP*1.8)
+    nr=9;m,_=upper(q,q["xf"],lambda r,c:"fx_hem" if r==0 else "fx_hem2" if r==1 else "fx_haori",U,GAP*1.2,nr,dict(t0=.20,n=9,end=q["end"],fn=fn,pin=.86,mat="fx_haori_s"))
+    keep=nolin
+    bpy.app.driver_namespace["corner"]="PRESERVE_CORNERS"
+    o,S,out=cloth(m,"haori",OT,"fx_lining",keep,folds=creases(FR,BK),body=BODY,gap=GAP,extra=[(TS,.0042*K)],rings=2);bpy.app.driver_namespace["corner"]="ALL";E=front_edge(S,out,q);E=smoothline(resample(E,72),2);I,N=into(S,E,out);w=q["band"];parts=[o]
+    def prof(i,t):
+        b=sstep(.30,.06,t);l=(.0026+.0026*sstep(.55,.35,t))*K;return[(0,-OT*1.2,0),(-.0024*K,OT*.1,0),(0,l*.9,.0035*K*b),(w*.10,l*1.25,.0060*K*b),(w*.5,l*1.15,.0030*K*b),(w*.92,l*1.0,0),(w*.99,l*.8,0),(w,-.0006*K,0)]
+    b_,_=lay(S,E,I,prof,"fx_band");parts.append(b_)
+    for C_,E_ in border(out,.0045*K):     # stitched sleeve openings
+        if abs(E_[:,0]).min()>q["tip"][0]*.95:parts.append(tape(S,C_,.0075*K,"fx_band",n=52,closed=True,lift=.0009*K,it=0))
+    return parts,S,out
+# ---------------------------------------------------------------- outer layer B
+def build_shirt(TS):
+    q=p["shirt"];U=merge(BODY,TS);af=armfit(S=merge(ARM,Surf(TS.P,[f for f in TS.F if min(TS.P[i][0] for i in f)>p["tip"][0]*.95])))
+    def fn(t,ang,c,di):s=sstep(.18,q["end"],t);return af(t,ang,c,di)*lerp(1,1.04,s)+GAP*1.7+K*((.0055 if who=="miqote" else 0.)*sstep(.14,.24,t)*sstep(.52,.40,t)+.004*sstep(.18,.35,t)*(1-.5*sstep(.5,.7,t))-.004*np.sin(ang)*s+.0022*np.cos(3*ang+9*t))
+    m,_=upper(q,q["xf"],"fx_shirt",U,GAP*1.2,11,dict(t0=.20,n=10,end=q["end"],fn=fn,pin=.55,mat="fx_shirt_s"))
+    o,S,out=cloth(m,"shirt",OT*.9,"fx_shirt2",nolin,folds=creases(FR+[((.55,.10),(.72,-.45),.018,.0045,1),((.95,.20),(.98,-.45),.018,.0045,-1),((1.95,1.0),(1.75,.72),.012,.0042,0)],BK+[((.45,.30),(.58,-.42),.019,.0050,1),((.92,.15),(.95,-.42),.018,.0045,-1),((1.95,.98),(1.78,.70),.012,.0042,0)]),body=BODY,gap=GAP,extra=[(TS,.0042*K)],rings=2);E=front_edge(S,out,q);E=smoothline(resample(E,72),2);I,N=into(S,E,out);parts=[o];z=E[:,2];zc=p["arm"]+.052*K;ic=int(np.argmax(z<zc))
+    def plk(i,t):l=.0021*K;w=q["band"];return[(0,-OT*.8,0),(0,l,0),(w*.5,l*1.1,0),(w*.95,l,0),(w,-.0004,0)]
+    k0=max(0,ic-6);b_,_=lay(S,E[k0:],I[k0:],plk,"fx_shirt");parts.append(b_)
+    # collar: stand + fall folded over, longest at the front points
+    Ec,Ic=E[:ic+1],I[:ic+1];Ec=resample(Ec,34);Ic=resample(Ic,34);Ic=Ic/np.linalg.norm(Ic,axis=1,keepdims=True)
+    def col(i,t):
+        st=lerp(.026,.004,sstep(.35,1,t))*K;w=lerp(.040,.066,sstep(.30,.95,t))*K;l=.0027*K;return[(0,-OT*.8,0),(.0005*K,.0012*K,st*.55),(.0025*K,.0016*K,st),(.0062*K,.0028*K,st*1.08+.0006*K),(w*.36,l*1.6,st*.60),(w*.68,l*1.3,st*.20),(w*.975,l*1.0,0),(w,l*.55,-.0003*K),(w*.95,l*.2,0)]
+    tl=.030*K
+    g_=[]
+    c_,g=lay(S,Ec,Ic,col,"fx_shirt");T=Ec[-1]-Ec[-3];T/=np.linalg.norm(T);bpy.data.objects.remove(c_);g=g.copy();n=len(g)
+    for i in range(n):       # sweep the free corner down into a point
+        s=sstep(.62,1,i/(n-1))
+        for j in range(g.shape[1]):
+            f=max(0,(j-2)/(g.shape[1]-4));f=min(1,f);d=T*tl*s*f;q2,nn=S.near(g[i][j]+d)[:2];h=(g[i][j]-S.near(g[i][j])[0])@S.near(g[i][j])[1];g[i][j]=q2+nn*h if f>.3 else g[i][j]+d*.5
+    x=M();x.grid(g,"fx_shirt");x.grid(g*MIR,"fx_shirt")
+    for sg in(np.array([1,1,1]),MIR):      # close the front end of the collar
+        r=g[-1]*sg;nr=len(r);x.add(r,[(a,a+1,nr-2-a,nr-1-a) for a in range(nr//2-1)],"fx_shirt")
+    x.weld(1e-6);c_=x.obj("collar")
+    f=min(c_.data.polygons,key=lambda f:-f.center.y+abs(f.center.x)*3-f.center.z*0+(0 if S.near(f.center)[3]>.004*K else 9))
+    if f.normal.y<0 and abs(f.normal.y)>.2:c_.data.flip_normals()
+    parts.append(c_)
+    # buttons (wearer's right) and chest pocket (wearer's left)
+    Er=E[ic+2:-4];Ir=I[ic+2:-4];
+    for t in np.linspace(.03,.93,6):
+        i=int(t*(len(Er)-1));qf=(Er[i]+Ir[i]*q["band"]*.5)*MIR;l,nn=S.near(qf)[:2];parts.append(button(l+nn*.0038*K,nn,.0054*K**.8,"fx_button",seg=12))
+    fr=lambda x_,z_:(lambda h:h if h is not None else np.array([x_,-.15*K,z_]))(S.ray((x_,-1,z_),(0,1,0)));x0=(tab(q["xf"],p["arm"])[0]+q["band"]+.012*K);wp=(.066 if who=="miqote" else .0235);zt=p["arm"]-(.004 if who=="miqote" else .012)*K;hp=(.078 if who=="miqote" else .050)*K
+    Gp=[[fr(x0+wp*c/5,zt-hp*r/6-(.010*K*(1-abs(c/2.5-1)) if r==6 else 0)) for c in range(6)] for r in range(7)];parts.append(patch(S,Gp,"fx_shirt2",.0022*K))
+    # rolled sleeves: two soft folded layers
+    cS=sleeve_only(S,.38,.115 if who=='miqote' else .165);NC=28;an=np.arange(NC)*2*math.pi/NC;di=np.cos(an)[:,None]*u_+np.sin(an)[:,None]*v_;x=M();te=q["end"];cw=q["cuff"]
+    def ringat(t,o_):
+        c=cen(min(t,.99));e=envelope(cS if t<te-.012 else cS,cen(min(t,te-.02)),di,.3*K,.05*K);e=np.maximum(.35*e+.65*np.mean([np.roll(e,k) for k in range(-5,6)],0),e-.0008*K);return c+di*(e+o_*K)[:,None]
+    pr=[(te-.004,-.0034),(te+.010,-.0020),(te+.014,.0025),(te+.010,.0075),(te-cw*.18,.0090),(te-cw*.50,.0086),(te-cw*.54,.0058),(te-cw*.57,.0068),(te-cw*.80,.0064),(te-cw*.98,.0052),(te-cw,.0008),(te-cw*.96,-.0012)]
+    g=[ringat(t+.006*0,o_) for t,o_ in pr];g=np.array(g)
+    for r in range(len(g)):
+        wv=.0016*K*np.cos(2*an+r*.5);g[r]+=di*wv[:,None]+ax*(.0045*K*np.sin(an+.7)*(1 if 2<r<11 else .6))[:,None]
+    both(x,g,"fx_shirt",closed=True);cu=x.weld().obj("roll");parts.append(cu)
+    return parts,S,out
+# ---------------------------------------------------------------- wide cropped trousers
+if os.environ.get("HF") or p.get("lapslim"):p["hips"]=[(z,x,f*lerp(1,float(os.environ.get("HF",p.get("lapslim",1))),sstep(p["waist"]+.01*K,p["crotch"]+.10*K,z)),b) for z,x,f,b in p["hips"]]
+def build_pants():
+    MM,GU,RH=30,8,8;m=M();G=[];cr=p["crotch"];top=p["hips"][0][0]
+    plx=(.34,.56)      # soft pleats start beside the front, never at the middle
+    for r in range(RH+1):
+        z=lerp(top,cr,r/RH);a,yf,yb=tab(p["hips"],z);row=[]
+        for j in range(MM+1):
+            ph=180*j/MM;x,y=ring(a,yf,yb,ph);t=r/RH;d=np.array([x,y-(yf+yb)/2]);d/=max(np.linalg.norm(d),1e-9);w=.0075*K*sstep(0,.45,t)*sum(math.cos(max(-math.pi,min(math.pi,(ph-c)/9*math.pi/1.6))) *math.exp(-((ph-c)/11)**2) for c in(34,58));row.append((x+d[0]*w,y+d[1]*w,z))
+        G.append(row)
+    G=np.array(G);fr,bk=G[-1][0],G[-1][-1];dip=.010*K;g=[(0,lerp(bk[1],fr[1],k/GU),cr-dip*math.sin(math.pi*k/GU)) for k in range(1,GU)];ring0=np.vstack([G[-1],g]);n=len(ring0);lg=p["legs"];NR=13;legs=[ring0];zs=np.linspace(cr,p["hem"],NR+1)
+    b0,b1=48,312;beta=np.array([lerp(b0,b1,j/MM) for j in range(MM+1)]+[lerp(b1,360+b0,k/GU) for k in range(1,GU)]);cb,sb=-np.cos(np.radians(beta)),-np.sin(np.radians(beta))
+    for z in zs[1:]:
+        cx,cy,a,b=tab(lg,z);s=(cr-z)/(cr-p["hem"]);x=np.array([spow(c,.92) for c in cb]);y=np.array([spow(c,.92) for c in sb]);dd=beta-270
+        # deep soft folds that open towards the hem: two pressed-in pleats at the front, looser waves round the rest
+        A=K*(.0110+.0130*s)*sstep(0,.16,s);dv=((beta-90)%360);front=np.exp(-(((dv+180)%360-180)/62)**2);wv=A*(front*(1.0*np.cos(np.radians(dv*9.5)))+(1-front)*np.cos(np.radians(dv*6+30+25*s)));inner=np.array([sstep(-.2,.75,-c) for c in cb*-1]) if False else np.clip((cb+1)/.55,0,1);wv=wv*inner
+        q=np.stack([cx+(a+wv)*x,cy+(b+wv)*y,np.full(n,z)],1);t=sstep(0,.075*K,cr-z);b_=ring0*np.array([1,1,0]);q[:,:2]=b_[:,:2]*(1-t)+q[:,:2]*t;q[:,2]=(ring0[:,2]-cr)*(1-t)+z;q[:,0]=np.maximum(q[:,0],.0045*K);legs.append(q)
+    both(m,G,"fx_trouser");both(m,np.array(legs),"fx_trouser",closed=True);clean(m);V=np.array(m.v);pin=np.full(len(V),.93);pin[V[:,2]>top-.02*K]=.95;relax(m,BODY,GAP*.8,it=8,pin=pin)
+    def post(V):
+        low=V[:,2]<cr-dip-.003*K;s=np.sign(V[:,0]);V[low,0]=s[low]*np.maximum(abs(V[low,0]),(TH+.0015*K)*sstep(0,.030*K,cr-dip-V[low,2]));return V
+    o,S,out=cloth(m,"Fox Trousers",TH,"fx_lining",lambda c:None,body=BODY,gap=GAP*.6,centre=(0,0,0),post=post,rings=6);parts=[o]
+    for C_,E in border(out,.0200*K):
+        if E[:,2].max()<p["hem"]+.05*K:parts.append(tape(S,C_,.0036*K,"fx_band",n=76,closed=True,lift=.0016*K,it=0))
+        else:parts.append(tape(S,C_-np.array([0,0,.002*K]),.034*K,"fx_band",n=72,closed=True,lift=.0016*K,it=0))
+    return parts,S,out
+# ---------------------------------------------------------------- socks and chunky lace-up shoes (wearer's left, mirrored later)
+def build_shoes():
+    b=p["shoe"];cx=b["cx"];z0,z1=p["sock"];LEG=pick(lambda f:sV[f[0]][0]>0 and max(sV[i][2] for i in f)<p["crotch"]);NC=24;ph=np.arange(NC)*360/NC;d=np.stack([np.sin(np.radians(ph)),-np.cos(np.radians(ph)),0*ph],1);zk=[BN[k][2] for k in("j_asi_d_l","j_asi_c_l","j_asi_b_l")];yk=[BN[k][1]*.7+.006*K for k in("j_asi_d_l","j_asi_c_l","j_asi_b_l")];rows=[]
+    for r,z in enumerate(np.linspace(z0,z1,11)):
+        c=np.array([cx,np.interp(z,zk,yk),z]);e=envelope(LEG,c,d,.3*K,.04*K);sl=.0016*K*math.sin(r*1.9)*(1-r/11);rows.append(c+d*(np.minimum(e,.075*K)+.0032*K+sl)[:,None])
+    x=M();x.grid(np.array(rows),"fx_sock",closed=True);sock,SK_,_=cloth(x.weld(),"sock",TH*.6,"fx_sock",lambda c:None,centre=(cx,.01*K,0),rings=1);parts=[]
+    ff=[(i,*q) for i,q in enumerate(b["foot"])];nf=len(ff);NS_=28;p1=np.arange(NS_)*360/NS_;ex=2/2.15
+    def foot(r,ph=p1):
+        yf,zf,yb,zb,w=tab(ff,r);o=[]
+        for a in ph:
+            t=R(a);uu=(1-math.cos(t))/2;egg=1+.05*math.cos(t)*max(0,1-r/3.2)*(1 if math.cos(t)<.4 else 1-2.4*(math.cos(t)-.4));m_=(yf+yb)/2;h=(yb-yf)/2;o.append((cx+w*egg*spow(math.sin(t),ex),m_-h*spow(math.cos(t),ex),lerp(zf,zb,uu**.85)+b["toe"]*max(0,1-r/3)*sstep(.42,0,uu)))
+        return np.array(o)
+    x=M();RW=[foot(r) for r in np.linspace(0,nf-1,10)];x.grid(np.array(RW),"fx_shoe",closed=True);x.weld();FT=pick(lambda f:sV[f[0]][0]>0 and max(sV[i][2] for i in f)<p["crotch"])
+    o,S,out=cloth(x,"shoe",TH,"fx_lining",lambda c:c[2]>b["foot"][-2][1]*.8 or None,centre=(cx,-.05*K,0),body=FT,gap=.0022*K,extra=[(SK_,.0012*K)],rings=2);parts.append(o)
+    # padded collar
+    rim_=foot(nf-1.02);parts.append(tube([q for q in rim_],.0046*K,"fx_shoe",closed=True,n=7))
+    # welt + thick sole with cut lugs
+    n2=80;p2=np.arange(n2)*360/n2;ol=foot(.75,p2);cy=ol[:,1].mean();Hs=b["sole"];SG=[];lug=np.array([1. if (i//2)%2 else 0. for i in range(n2)])
+    zb_=-.0075*max(K,.75)
+    for f,h,l in((.86,0,0),(.965,0,1),(1.005,.07,1),(1.030,.34,1),(1.048,.42,0),(1.052,.74,0),(1.040,.80,0),(1.062,.84,0),(1.062,.97,0),(1.02,1.0,0)):
+        fl=f-(.045*lug if l else 0);uo=(cy-ol[:,1])/(cy-ol[:,1].min());z=zb_+h*(Hs-zb_)+b["toe"]*sstep(.55,1,uo)*(1-.35*h);SG.append(np.stack([cx+(ol[:,0]-cx)*fl,cy+(ol[:,1]-cy)*(1+(fl-1)*.55),z],1))
+    x=M();x.grid(np.array(SG),lambda r,c:"fx_sole",closed=True);g=SG[0];h=n2//2;x.grid([[g[j]*(1-t)+g[(n2-j)%n2]*t for t in np.linspace(0,1,4)] for j in range(h+1)],"fx_sole");so=x.weld().obj("sole");parts.append(so)
+    for e in so.data.polygons:e.use_smooth=False
+    # facing with laces
+    ins=lambda x_,s:(lambda q:q if q is not None else np.array([cx+x_,-.1*K,.1*K]))(S.ray(np.array([cx+x_,lerp(b["foot"][-1][0],b["foot"][2][0]*.86,s),.4*K]),(0,0,-1)));wd=b["foot"][3][4]
+    Gp=[[ins(wd*lerp(.44,.36,r/8)*c,lerp(.10,.98,r/8)) for c in np.linspace(-1,1,7)] for r in range(9)];parts.append(patch(S,Gp,"fx_band",.0016*K))
+    SP=merge(S,Surf.of(parts[-1]));rl=.0021*K**.8
+    for i in range(4):
+        s=lerp(.16,.80,i/3);w_=wd*.40
+        for a_,b_ in(((-1,s),(1,s+.13)),((1,s),(-1,s+.13))):
+            L=[]
+            for t in np.linspace(0,1,7):
+                q=ins(lerp(a_[0],b_[0],t)*w_,lerp(a_[1],b_[1],t));l,nn=SP.near(q)[:2];L.append(l+nn*(.0024*K+(.0018*K if a_[0]>0 else 0)*math.sin(math.pi*t)))
+            parts.append(tube(L,rl,"fx_lace",n=5))
+    k=ins(0,.12);nn=np.array([0,-.55,.83]);k=k+nn*.0060*K
+    for sg in(1,-1):
+        lo=[k+np.array([sg*x_,y_,z_])*K for x_,y_,z_ in((0,0,0),(.012,-.004,.009),(.026,-.006,.006),(.030,-.012,-.004),(.018,-.012,-.005),(0,0,0))];parts.append(tube(smoothline(resample(lo,14),1),rl*.95,"fx_lace",n=5))
+        lo=[k+np.array([sg*x_,y_,z_])*K for x_,y_,z_ in((0,0,0),(.010,-.012,-.003),(.017,-.026,-.013),(.020,-.036,-.024))];parts.append(tube(resample(lo,7),rl*.95,"fx_lace",n=5))
+    parts.append(rbox(k,(1,0,0),(0,.83,.55),nn,(.0052*K,.0042*K,.0036*K),"fx_lace",.5))
+    # pull tab and tongue
+    top_=foot(nf-1)[0];g=[]
+    for r in range(8):
+        t=r/7;row=[]
+        for c in np.linspace(-1,1,9):
+            e=1-.22*max(0,t-.6)/.4*abs(c)**2;row.append(np.array([cx+wd*.44*c*(1-.10*t)*(1 if t<.95 else .93),top_[1]+(.012-.030*(1-t)**1.5+.014*t+.016*c*c)*K,top_[2]+(-.018+.040*t*e)*K]))
+        g.append(row)
+    g=np.array(g);x=M();x.grid(g,"fx_shoe");x.grid(g[:,::-1]+np.array([0,.0050*K,0]),"fx_shoe");x.grid([g[-1],g[-1]+np.array([0,.0050*K,0])],"fx_shoe")
+    for c in(0,-1):x.grid([g[:,c],g[:,c]+np.array([0,.0050*K,0])],"fx_shoe")
+    parts.append(x.weld(1e-6).obj("tongue"))
+    return sock,parts,S,SK_
+# ---------------------------------------------------------------- long pendant
+def build_pendant(TS):
+    n_=p["neck"];nt=tuple(n_[k] for k in("a","yf","yb","zf","zs","zb"));zp=p["pend"];h=lambda x,z:TS.ray((x,-1,z),(0,1,0));C=[]
+    for ph in np.linspace(180,62,12):
+        q=rim(nt,ph);d=ring(1,-1,1,ph);d/=np.linalg.norm(d);C.append(np.array([q[0]+d[0]*.019*K,q[1]+d[1]*.019*K,q[2]-.004*K]))
+    e=C[-1]
+    for t in np.linspace(.12,1,14):
+        x=e[0]*(1-t)**1.25;z=lerp(e[2],zp,t);q=h(x,z);C.append(q if q is not None else C[-1]+np.array([0,0,-.01*K]))
+    C=smoothline(resample(C,44),3);L=[]
+    for q in C:l,nn=TS.near(q)[:2];L.append(l+nn*.0026*K)
+    L=smoothline(np.array(L),2);L[0,0]=0;L[-1,0]=0;A_=np.vstack([L[::-1]*MIR,L[1:]]) if False else np.vstack([L[::-1]*MIR,L[1:]]);A_=np.vstack([(L*MIR)[::-1],L[1:]])
+    parts=[tube(A_,.0011*max(K,.75),"fx_silver",n=5)];e=L[-1];nn=TS.near(e)[1];up=np.array([0,0,1.]);up-=nn*(up@nn);up/=np.linalg.norm(up);X=np.cross(up,nn);c=e+nn*.0028*K-up*.020*K
+    parts.append(rbox(c,X,up,nn,(.0042*K,.0175*K,.0022*K),"fx_silver",.45));parts.append(tube([e+nn*.003*K+up*.0030*K*math.cos(a)+X*.0030*K*math.sin(a) for a in np.arange(10)*2*math.pi/10],.0009*max(K,.75),"fx_silver",closed=True,n=5))
+    return join("Fox Pendant",parts)
+exec(open(W+"/rig.py",encoding="utf8").read())

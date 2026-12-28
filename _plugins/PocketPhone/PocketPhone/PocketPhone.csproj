@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>0.1.0.0</Version>
+    <Author>Leon</Author>
+    <Name>PocketPhone</Name>
+    <Punchline>A little smartphone for your adventurer, with apps.</Punchline>
+    <Description>A phone-shaped window with a home screen of apps: Clock and timer, Notes, Calculator, mob Drops lookup, Penumbra Mods switcher, GPose kit, a small Star Catcher game, notifications and wallpapers.</Description>
+    <Tags>phone;utility;notes;clock;timer</Tags>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Mob drop data, copied from DropBuddy (Data/drops.json there). -->
+    <!-- Dungeon / trial / raid drops from FFXIV Teamcraft (MIT), see Data/THIRD-PARTY-NOTICES.txt. -->
+    <Content Include="..\Data\duty_drops.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Visible>false</Visible>
+    </Content>
+    <Content Include="..\Data\THIRD-PARTY-NOTICES.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Visible>false</Visible>
+    </Content>
+    <Content Include="..\Data\drops.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Visible>false</Visible>
+    </Content>
+    <!-- Plugin icon: Dalamud shows images/icon.png next to the DLL for dev plugins. Made by tools/make_icon.py. -->
+    <Content Include="images\icon.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>images\icon.png</Link>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Glamourer.Api" Version="2.8.2" />
+    <PackageReference Include="Penumbra.Api" Version="5.19.2" />
+  </ItemGroup>
+</Project>

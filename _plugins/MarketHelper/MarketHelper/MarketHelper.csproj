@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>0.1.0.0</Version>
+    <Author>Leon</Author>
+    <Name>MarketHelper</Name>
+    <Punchline>Advice on what to list or reprice. Never lists or changes anything for you.</Punchline>
+    <Description>Remembers your retainer market listings when you open a retainer's sell list, checks current prices on Universalis and tells you which listings are undercut, overpriced or slow, and which items in your bags and retainers are worth listing. Advice only: it never lists, buys, reprices or clicks anything.</Description>
+    <Tags>market;retainer;universalis;prices</Tags>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,6 @@
+import subprocess,os
+from fetch import x
+for p,o in(("chara/equipment/e6268/model/c0101e6268_top.mdl","v_top.mdl"),("chara/equipment/e6268/model/c1101e6268_top.mdl","v_top11.mdl"),("chara/equipment/e6268/model/c0101e6268_dwn.mdl","v_dwn.mdl"),("chara/equipment/e6268/model/c1101e6268_dwn.mdl","v_dwn11.mdl"),("chara/equipment/e6268/model/c0101e6268_sho.mdl","v_sho.mdl"),("chara/equipment/e6268/model/c1101e6268_sho.mdl","v_sho11.mdl"),("chara/equipment/e6222/model/c0101e6222_met.mdl","v_met.mdl"),("chara/equipment/e6222/model/c1101e6222_met.mdl","v_met11.mdl"),("chara/accessory/a0097/model/c0101a0097_nek.mdl","v_nek.mdl"),("chara/accessory/a0097/model/c1101a0097_nek.mdl","v_nek11.mdl"),("chara/accessory/a0097/model/c0101a0097_wrs.mdl","v_wrs.mdl"),
+ ("chara/equipment/e6268/e6268.imc","e6268.imc"),("chara/equipment/e6222/e6222.imc","e6222.imc"),("chara/accessory/a0097/a0097.imc","a0097.imc"),
+ ("chara/equipment/e6268/material/v0001/mt_c0101e6268_top_a.mtrl","v_top_a.mtrl"),("chara/equipment/e6268/material/v0001/mt_c0101e6268_dwn_a.mtrl","v_dwn_a.mtrl"),("chara/equipment/e6268/material/v0001/mt_c0101e6268_sho_a.mtrl","v_sho_a.mtrl"),("chara/accessory/a0097/material/v0001/mt_c0101a0097_wrs_a.mtrl","v_wrs_a.mtrl"),("chara/equipment/e6222/material/v0001/mt_c0101e6222_met_a.mtrl","v_met_a.mtrl")):
+    print(o,x(p,o),os.path.getsize(o) if os.path.exists(o) else 0)

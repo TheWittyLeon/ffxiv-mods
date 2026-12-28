@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>0.1.0.0</Version>
+    <Author>Leon</Author>
+    <Name>CraftPlanner</Name>
+    <Punchline>Plan a craft, see what you're missing, and farm it with your phone.</Punchline>
+    <Description>Pick a crafted item and how many you want. CraftPlanner expands the full recipe tree, counts what you already have, adds the missing materials to PocketPhone's Farm list, and can hand the crafting to Artisan once everything is in your bags.</Description>
+    <Tags>crafting;planner;materials;farming</Tags>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+</Project>

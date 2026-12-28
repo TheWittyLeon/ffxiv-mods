@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>0.1.0.0</Version>
+    <Author>Leon</Author>
+    <Name>DropBuddy</Name>
+    <Punchline>Find which mobs drop an item, travel there, and farm it.</Punchline>
+    <Description>Search an item to see which mobs drop it and where they spawn. Flag the map, teleport with Lifestream, walk there with vnavmesh, track how many you have, and log your own drops to fill gaps in the data. Includes an experimental auto-farm mode.</Description>
+    <Tags>farming;drops;mobs;hunting</Tags>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="..\Data\drops.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Visible>false</Visible>
+    </Content>
+  </ItemGroup>
+</Project>

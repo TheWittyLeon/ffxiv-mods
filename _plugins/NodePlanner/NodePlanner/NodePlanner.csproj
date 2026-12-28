@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>0.1.0.0</Version>
+    <Author>Leon</Author>
+    <Name>NodePlanner</Name>
+    <Punchline>A calendar of timed gathering nodes, with a heads-up before each one opens.</Punchline>
+    <Description>Shows when the timed gathering nodes for your phone's Farm list (and items you pin) are up, on a 24-hour Eorzea timeline with the matching real clock times, and gives you a banner a few minutes before each window opens. Works with or without PocketPhone.</Description>
+    <Tags>gathering;timed nodes;eorzea time;calendar</Tags>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+</Project>

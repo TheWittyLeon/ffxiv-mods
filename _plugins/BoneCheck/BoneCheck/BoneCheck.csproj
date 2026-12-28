@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>0.1.0.0</Version>
+    <Author>Leon</Author>
+    <Name>BoneCheck</Name>
+    <Punchline>Warns when your Customize+ templates scale bones your body doesn't have.</Punchline>
+    <Description>Compares the bones your active Customize+ templates change with the bones your character's skeleton really has right now. If a template scales bones that are missing (for example IVCS bones while a non-IVCS body mod wins the body files), BoneCheck tells you which template, which bones, and which Penumbra mod would provide them. Also flags bones scaled to 0 or to absurd sizes.</Description>
+    <Tags>customize+;bones;skeleton;penumbra;ivcs</Tags>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Penumbra.Api" Version="5.19.2" />
+  </ItemGroup>
+</Project>

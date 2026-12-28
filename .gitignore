@@ -1,0 +1,164 @@
+# Only our own source goes to git. Everything is ignored unless allowed below,
+# so other creators' files, game files, packs and big scenes never slip in.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+
+# --- plugins: source only
+!/_plugins/
+/_plugins/_out/
+/_plugins/_out_db/
+/_plugins/_staging/
+/_plugins/**/bin/
+/_plugins/**/obj/
+/_plugins/**/_cache/
+/_plugins/**/.vs/
+*.user
+
+# --- shared scripts
+!/_tools/
+/_tools/*
+!/_tools/scripts/
+/_tools/scripts/**
+!/_tools/scripts/**/
+!/_tools/scripts/**/*.py
+!/_tools/scripts/**/*.ps1
+!/_tools/scripts/**/*.sh
+!/_tools/scripts/tail/tail_params.json
+__pycache__/
+
+!/Alt Wardrobe/
+/Alt Wardrobe/**
+!/Alt Wardrobe/**/
+!/Alt Wardrobe/**/*.py
+!/Alt Wardrobe/**/*.sh
+!/Alt Wardrobe/**/*.ps1
+!/Alt Wardrobe/**/*.md
+
+!/Beat/
+/Beat/**
+!/Beat/**/
+!/Beat/**/*.py
+!/Beat/**/*.sh
+!/Beat/**/*.ps1
+!/Beat/**/*.md
+
+!/Cat Ears Flux/
+/Cat Ears Flux/**
+!/Cat Ears Flux/**/
+!/Cat Ears Flux/**/*.py
+!/Cat Ears Flux/**/*.sh
+!/Cat Ears Flux/**/*.ps1
+!/Cat Ears Flux/**/*.md
+
+!/Edward Elric/
+/Edward Elric/**
+!/Edward Elric/**/
+!/Edward Elric/**/*.py
+!/Edward Elric/**/*.sh
+!/Edward Elric/**/*.ps1
+!/Edward Elric/**/*.md
+
+!/Fox Haori/
+/Fox Haori/**
+!/Fox Haori/**/
+!/Fox Haori/**/*.py
+!/Fox Haori/**/*.sh
+!/Fox Haori/**/*.ps1
+!/Fox Haori/**/*.md
+
+!/Furrine Tail Flux/
+/Furrine Tail Flux/**
+!/Furrine Tail Flux/**/
+!/Furrine Tail Flux/**/*.py
+!/Furrine Tail Flux/**/*.sh
+!/Furrine Tail Flux/**/*.ps1
+!/Furrine Tail Flux/**/*.md
+
+!/Grunge Flannel/
+/Grunge Flannel/**
+!/Grunge Flannel/**/
+!/Grunge Flannel/**/*.py
+!/Grunge Flannel/**/*.sh
+!/Grunge Flannel/**/*.ps1
+!/Grunge Flannel/**/*.md
+
+!/Haku/
+/Haku/**
+!/Haku/**/
+!/Haku/**/*.py
+!/Haku/**/*.sh
+!/Haku/**/*.ps1
+!/Haku/**/*.md
+
+!/Howl/
+/Howl/**
+!/Howl/**/
+!/Howl/**/*.py
+!/Howl/**/*.sh
+!/Howl/**/*.ps1
+!/Howl/**/*.md
+
+!/Neku Outfit/
+/Neku Outfit/**
+!/Neku Outfit/**/
+!/Neku Outfit/**/*.py
+!/Neku Outfit/**/*.sh
+!/Neku Outfit/**/*.ps1
+!/Neku Outfit/**/*.md
+
+!/Outfit Ports/
+/Outfit Ports/**
+!/Outfit Ports/**/
+!/Outfit Ports/**/*.py
+!/Outfit Ports/**/*.sh
+!/Outfit Ports/**/*.ps1
+!/Outfit Ports/**/*.md
+
+!/Roxas/
+/Roxas/**
+!/Roxas/**/
+!/Roxas/**/*.py
+!/Roxas/**/*.sh
+!/Roxas/**/*.ps1
+!/Roxas/**/*.md
+
+!/Tail Poses/
+/Tail Poses/**
+!/Tail Poses/**/
+!/Tail Poses/**/*.py
+!/Tail Poses/**/*.sh
+!/Tail Poses/**/*.ps1
+!/Tail Poses/**/*.md
+
+!/Tails/
+/Tails/**
+!/Tails/**/
+!/Tails/**/*.py
+!/Tails/**/*.sh
+!/Tails/**/*.ps1
+!/Tails/**/*.md
+
+!/Winter Prince/
+/Winter Prince/**
+!/Winter Prince/**/
+!/Winter Prince/**/*.py
+!/Winter Prince/**/*.sh
+!/Winter Prince/**/*.ps1
+!/Winter Prince/**/*.md
+
+# old copies stay on the PC only
+_v*_backup/
+_v*_work_backup/
+_backups/
+
+# finished packs (Git LFS)
+!/packs/
+
+# personal lists and internal notes stay on the PC
+/_tools/scripts/org_plan.py
+/_tools/scripts/build_backlog.py
+/_tools/scripts/scan_library.py
+/_plugins/_docs/
+/Tail Poses/_research/*.md
